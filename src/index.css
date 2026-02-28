@@ -1,0 +1,30 @@
+*{
+  margin:0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* Hide scrollbar but keep scroll functionality */
+.over::-webkit-scrollbar {
+  display: none;
+}
+
+.over {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+.custom-card {
+  transition: all 0.3s ease;
+  cursor:pointer;
+}
+
+.custom-card:hover {
+  transform: translateY(4px);
+  border: 1px solid transparent;
+  box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.2);
+  transition: ease-in 0.4s;
+}

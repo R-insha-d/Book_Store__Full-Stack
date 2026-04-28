@@ -1,15 +1,53 @@
-import React, { useState } from "react";
+import React, { useState ,useEffect} from "react";
+import { useParams } from "react-router-dom";
 import Footer from "../../components/Footer";
 import Header from "../components/Header";
 import { PiCaretDoubleLeftFill } from "react-icons/pi";
 import { FaEye } from "react-icons/fa";
 import { CgClose } from "react-icons/cg";
 import { FaCamera } from "react-icons/fa";
+import { getBookByIdApi , purchaseBoookApi} from "../../services/allApi";
+import { loadStripe } from "@stripe/stripe-js";
+import { toast } from "react-toastify";
 
 
 
 function ViewBook() {
   const [modalOpen, setModalOpen] = useState(false);
+
+  const [bookData, setBookData] = useState({})
+  const {id}=useParams()
+  console.log(id)
+
+  useEffect(()=>{
+    if(sessionStorage.getItem('token')){
+      getBookData()
+    }
+  },[])   
+
+  const getBookData=async()=>{
+    const response=await getBookByIdApi(id)
+    console.log(response)
+    if (response.status===200){
+      setBookData(response?.data)
+    }
+  }
+
+  const handlePayment=async()=>{
+    const srtipe = await loadStripe("pk_test_51TPEUIITHBPI3Q85fWBdfGRHh2A7Vxg0FzVWPMVGeIQRAVJHjUFWmdkBEstQ9B5OVDO2WXk3IMHP0ntVB8Fced4o00GHKkpZfQ")
+    const response = await purchaseBoookApi(bookData)
+    if(response.status===200){
+      if(response.data?.checkoutPayment){
+        window.location.href=response.data?.checkoutPayment
+      }
+      else{
+        toast.warning("Payment Gateway Failed !!")
+      }
+    }
+    else{
+      toast.error("Something Went Wrong !!")
+    }
+  }
 
   return (
     <>
@@ -21,7 +59,7 @@ function ViewBook() {
           {/* Book Image */}
           <div className="col-12 col-lg-4 text-center mb-4 mb-lg-0">
             <img
-              src="/book.jpg"
+              src={bookData?.image}
               className="img-fluid rounded-3 shadow-sm"
               alt="Book"
               style={{ maxHeight: "350px", objectFit: "cover" }}
@@ -32,7 +70,7 @@ function ViewBook() {
           <div className="col-12 col-lg-8">
 
             <h1 className="fs-2 mb-2 d-flex justify-content-between align-items-center">
-              Ikigai: The Japanese Secret to a Long and Happy Life
+              {bookData.title}
               <FaEye
                 style={{ cursor: "pointer" }}
                 size={20}
@@ -45,36 +83,35 @@ function ViewBook() {
               className="mb-4"
               style={{ color: "rgba(122, 136, 214, 1)" }}
             >
-              - Héctor García, Francesc Miralles
+              - {bookData.author}
             </h5>
 
             {/* Info Section */}
             <div className="row g-3 mb-4">
               <div className="col-12 col-md-6 col-xl-4">
-                <p><strong>Publisher:</strong> Penguin Life</p>
+                <p><strong>Publisher:</strong> {bookData?.publisher}</p>
               </div>
               <div className="col-12 col-md-6 col-xl-4">
-                <p><strong>Language:</strong> English</p>
+                <p><strong>Language:</strong> {bookData?.language}</p>
               </div>
               <div className="col-12 col-md-6 col-xl-4">
-                <p><strong>No. of pages:</strong> 208</p>
+                <p><strong>No. of pages:</strong> {bookData?.noOfPages}</p>
               </div>
               <div className="col-12 col-md-6 col-xl-4">
-                <p><strong>Seller Mail:</strong> maxwell@gmail.com</p>
+                <p><strong>Seller Mail:</strong> {bookData?.userMail}</p>
               </div>
               <div className="col-12 col-md-6 col-xl-4">
-                <p><strong>Real Price:</strong> $15</p>
+                <p><strong>Real Price:</strong> ${bookData?.price}</p>
               </div>
               <div className="col-12 col-md-6 col-xl-4">
-                <p><strong>ISBN:</strong> 978-0143130727</p>
+                <p><strong>ISBN:</strong> {bookData?.isbn}</p>
               </div>
             </div>
 
             {/* Description */}
             <div className="mb-4">
               <p style={{ textAlign: "justify" }}>
-                Ikigai is a Japanese concept that combines the words "iki" (life)
-                and "gai" (worth)...
+                {bookData?.abstract}
               </p>
             </div>
 
@@ -84,8 +121,8 @@ function ViewBook() {
                 <PiCaretDoubleLeftFill />
                 Back
               </button>
-              <button className="btn btn-success">
-                Buy $15
+              <button onClick={handlePayment} className="btn btn-success">
+                Buy ${bookData.discountPrice}
               </button>
             </div>
 
@@ -93,7 +130,7 @@ function ViewBook() {
         </div>
       </div>
 
-      {/* ✅ Custom Modal */}
+      {/*  Custom Modal */}
       {modalOpen && (
         <>
           {/* Backdrop */}

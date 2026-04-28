@@ -1,10 +1,105 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import AuthBg from '../assets/auth-bg.jpg'
 import { FaUser, FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
+import { signupApi, signinApi, googleSigninApi } from '../services/allApi';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { GoogleLogin } from '@react-oauth/google';
+import { jwtDecode } from "jwt-decode"
+import { authRoleContext } from '../contextApi/AuthContextApi';
+
 
 function Auth({ register }) {
+
+  const [user, setUser] = useState({
+    username: "", email: "", password: ""
+  })
+
+  const navigate = useNavigate()
+
+  const { setRole } = useContext(authRoleContext)
+
+
+  const handleRegister = async () => {
+    console.log(user);
+
+    const { username, email, password } = user;
+
+    if (!username || !password || !email) {
+      toast.info("Enter Valid Data");
+    } else {
+      const response = await signupApi(user);
+      console.log(response);
+
+      if (response.status === 200) {
+        toast.success("Signup Successful");
+        setUser({ username: "", email: "", password: "" });
+        navigate('/login');
+      } else {
+        toast.error("Signup failed");
+      }
+    }
+  };
+
+
+  const handleLogin = async () => {
+    const { email, password } = user;
+    console.log(user);
+    if (!email || !password) {
+      toast.info("Enter Valid Inputs");
+    } else {
+      const response = await signinApi(user);
+      console.log(response);
+      if (response.status === 200) {
+        sessionStorage.setItem('token', response?.data?.token);
+        sessionStorage.setItem('uname', response?.data?.username);
+        sessionStorage.setItem('dp', response?.data?.profile);
+        sessionStorage.setItem('bio', response?.data?.bio);
+        sessionStorage.setItem('role', response?.data?.role);
+        setRole(response?.data?.role)
+        toast.success("Signin Successful");
+        setUser({ username: "", email: "", password });
+        if (response?.data?.role === "admin") {
+          navigate('/admin-dashboard');
+        }
+        else {
+          navigate('/');
+        }
+      } else {
+        toast.error(response?.data);
+      }
+    }
+  };
+
+
+
+  const handleGoogleLogin = async (credential) => {
+    // console.log(credential)
+    const decode_value = jwtDecode(credential?.credential)
+    console.log(decode_value)
+    const data = { username: decode_value?.given_name, email: decode_value?.email, profile: decode_value?.picture }
+    console.log(data)
+    const response = await googleSigninApi(data)
+    console.log(response)
+    if (response.status === 200) {
+      toast.success("Signin Successfull")
+      sessionStorage.setItem('token', response?.data?.token)
+      sessionStorage.setItem('uname', response?.data?.username)
+      sessionStorage.setItem('dp', response?.data?.profile)
+      sessionStorage.setItem('bio', response?.data?.bio)
+      sessionStorage.setItem('role', response?.data?.role)
+      setRole(response?.data?.role)
+      navigate('/')
+    }
+    else {
+      toast.error("SignIn Failed !!")
+    }
+  }
+
+
+
   const authStyle = {
     backgroundImage: `url(${AuthBg})`,
     minHeight: "100vh",
@@ -16,99 +111,73 @@ function Auth({ register }) {
 
 
   const StyledWrapper = styled.div`
-  .primary-button {
-   font-family: 'Ropa Sans', sans-serif;
-      /* font-family: 'Valorant', sans-serif; */
-   color: white;
-   cursor: pointer;
-   font-size: 13px;
-   font-weight: bold;
-   letter-spacing: 0.05rem;
-   border: 1px solid #0E1822;
-   padding: 0.8rem 2.1rem;
-   background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSdlHTm6DMd2GkWIhLEzuOUk6owLdEsnhHgOA&s");
-   background-color: #1f2a3a;
-   background-size: 200%;
-   background-position: 200%;
-   background-repeat: no-repeat;
-   transition: 0.3s ease-in-out;
-   transition-property: background-position, border, color;
-   position: relative;
-   z-index: 1;
+  .button2 {
+    display: inline-block;
+    transition: all 0.2s ease-in;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+    color: #090909;
+    padding: 0.7em 1.7em;
+    cursor: pointer;
+    font-size: 18px;
+    border-radius: 0.5em;
+    background: #e8e8e8;
   }
 
-  .primary-button:hover {
-   border: 1px solid #408138;
-   color: white;
-   background-position: 40%;
+  .button2:active {
+    color: #666;
   }
 
-  .primary-button:before {
-   content: "";
-   position: absolute;
-   background-color: #0E1822;
-   width: 0.2rem;
-   height: 0.2rem;
-   top: -1px;
-   left: -1px;
-   transition: background-color 0.15s ease-in-out;
+  .button2:before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%) scaleY(1) scaleX(1.25);
+    top: 100%;
+    width: 140%;
+    height: 180%;
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 50%;
+    transition: all 0.5s 0.1s cubic-bezier(0.55, 0, 0.1, 1);
+    z-index: -1;
   }
 
-  .primary-button:hover:before {
-   background-color: white;
+  .button2:after {
+    content: "";
+    position: absolute;
+    left: 55%;
+    transform: translateX(-50%) scaleY(1) scaleX(1.45);
+    top: 180%;
+    width: 160%;
+    height: 190%;
+    background-color: #1f2a3a;
+    border-radius: 50%;
+    transition: all 0.5s 0.1s cubic-bezier(0.55, 0, 0.1, 1);
+    z-index: -1;
   }
 
-  .primary-button:hover:after {
-   background-color: white;
+  .button2:hover {
+    color: #ffffff;
   }
 
-  .primary-button:after {
-   content: "";
-   position: absolute;
-   background-color: rgba(64, 129, 56, 1);
-   width: 0.3rem;
-   height: 0.3rem;
-   bottom: -1px;
-   right: -1px;
-   transition: background-color 0.15s ease-in-out;
+  .button2:hover:before {
+    top: -35%;
+    background-color: #1f2a3a;
+    transform: translateX(-50%) scaleY(1.3) scaleX(0.8);
   }
 
-  .button-borders {
-   position: relative;
-   width: fit-content;
-   height: fit-content;
+  .button2:hover:after {
+    top: -45%;
+    background-color: #818387;
+    transform: translateX(-50%) scaleY(1.3) scaleX(0.8);
   }
-
-  .button-borders:before {
-   content: "";
-   position: absolute;
-   width: calc(100% + 0.5em);
-   height: 50%;
-   left: -0.3em;
-   top: -0.3em;
-   border: 1px solid rgba(64, 129, 56, 1);
-   border-bottom: 0px;
-      /* opacity: 0.3; */
-  }
-
-  .button-borders:after {
-   content: "";
-   position: absolute;
-   width: calc(100% + 0.5em);
-   height: 50%;
-   left: -0.3em;
-   bottom: -0.3em;
-   border: 1px solid rgba(64, 129, 56, 1);
-   border-top: 0px;
-      /* opacity: 0.3; */
-   z-index: 0;
-  }
-
-  .shape {
-   fill: #0E1822;
-  }`;
+`;
 
   const [showPassword, setShowPassword] = useState(false);
+
+
+
 
 
   return (
@@ -143,15 +212,17 @@ function Auth({ register }) {
             {/* Email */}
             <input
               type="email"
-              className="form-control mb-3 py-2"
-              placeholder="Email Id"
+              className="form-control rounded mb-3 py-2"
+              placeholder="Email Id" value={user.email}
+              onChange={(e) => { setUser({ ...user, email: e.target.value }) }}
             />
             {
               register &&
               <input
                 type="username"
-                className="form-control mb-3 py-2"
-                placeholder="User name"
+                className="form-control rounded mb-3 py-2"
+                placeholder="User name" value={user.username}
+                onChange={(e) => { setUser({ ...user, username: e.target.value }) }}
               />
             }
 
@@ -159,8 +230,9 @@ function Auth({ register }) {
             <div className="position-relative mb-2">
               <input
                 type={showPassword ? "text" : "password"}
-                className="form-control py-2"
-                placeholder="Password"
+                className="form-control py-2 rounded"
+                placeholder="Password" value={user.password}
+                onChange={(e) => { setUser({ ...user, password: e.target.value }) }}
               />
               <span
                 className="position-absolute top-50 end-0 translate-middle-y pe-3"
@@ -192,21 +264,24 @@ function Auth({ register }) {
                     Register
                   </button> */}
                   <StyledWrapper>
-                  <div className="button-borders w-100 my-3">
-                    <button className="primary-button w-100 py-3"> Register
+                    <button
+                      onClick={handleRegister}
+                      className="button2 w-100 my-3"
+                      style={{ height: "50px" }}
+                    >
+                      Register
                     </button>
-                  </div>
-                </StyledWrapper>
+                  </StyledWrapper>
                 </>
                 :
-                //  <button className="btn btn-success w-100 py-2 fw-semibold mb-3">
-                //   Login
-                // </button>
                 <StyledWrapper>
-                  <div className="button-borders w-100">
-                    <button className="primary-button w-100 py-3"> Login
-                    </button>
-                  </div>
+                  <button
+                    onClick={handleLogin}
+                    className="button2 w-100 mb-3"
+                    style={{ height: "50px" }}
+                  >
+                    Login
+                  </button>
                 </StyledWrapper>
             }
 
@@ -222,14 +297,16 @@ function Auth({ register }) {
 
             {
               !register &&
-              <button className="btn btn-light w-100 d-flex align-items-center justify-content-center gap-2 mb-3">
-                <img
-                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Google_Favicon_2025.svg/500px-Google_Favicon_2025.svg.png"
-                  alt="Google"
-                  width="20"
+              <div className='w-100 d-flex justify-content-center my-3 text-center'>
+                <GoogleLogin width={330}
+                  onSuccess={credentialResponse => {
+                    handleGoogleLogin(credentialResponse);
+                  }}
+                  onError={() => {
+                    console.log('Login Failed');
+                  }}
                 />
-                Sign In With Google
-              </button>
+              </div>
             }
 
             {/* Register */}

@@ -6,10 +6,7 @@ import { FaPhoneAlt } from "react-icons/fa";
 import { IoIosMail } from "react-icons/io";
 import { BsFillSendFill } from "react-icons/bs";
 
-
-
-
-
+ 
 function Contact() {
   return (
     <>

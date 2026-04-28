@@ -26,5 +26,18 @@
   transform: translateY(4px);
   border: 1px solid transparent;
   box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.2);
-  transition: ease-in 0.4s;
+  transition: ease-in 0.3s;
+}
+
+.navbar-nav .nav-link {
+  color: white !important;
+  font-weight: 500;
+}
+.navbar-nav .nav-link:hover {
+  color: rgb(37, 230, 255) !important;
+  transition: all 0.3s ease;
+}
+.nav-link.active {
+  color: rgb(37, 230, 255) !important;
+  font-weight: 600;
 }

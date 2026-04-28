@@ -1,13 +1,44 @@
 import React from 'react'
+import { useState, useEffect } from 'react'
 import Footer from '../../components/Footer'
 import Header from '../components/Header'
 import BgImage from '../../assets/homebg.jpg'
 import AutherFeatured from '../../assets/auther-featured.png'
 import Testimonial from '../../assets/testimonial.png'
 import { FaMagnifyingGlass } from "react-icons/fa6";
+import { latestBooksApi } from '../../services/allApi'
+import { Link, useNavigate } from 'react-router-dom'
+import { useContext } from 'react'
+import { searchContext } from '../../contextApi/ContextApi'
+
 
 
 function Home() {
+
+  const [latestBooks, setLatestBooks] = useState([])
+
+  // consuming searchContext
+  const { globalSearchKey, setGlobalSearchKey } = useContext(searchContext)
+
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    getLatestBooks()
+  }, [])
+
+  const getLatestBooks = async () => {
+    const response = await latestBooksApi()
+    console.log(response)
+    if (response.status === 200) {
+      setLatestBooks(response?.data)
+    }
+  }
+
+  const handleSearch = () => {
+    navigate("/books")
+  }
+
+
   const heroStyle = {
     backgroundImage: `url(${BgImage})`,
     minHeight: "70vh",
@@ -29,8 +60,8 @@ function Home() {
                 <h6>Give your family and friends a book</h6>
                 <div className='w-100 d-flex justify-content-center align-items-center'>
                   <div className='d-flex justify-content-between align-items-center bg-white p-0' style={{ width: "220px", borderRadius: "15px", position: "relative" }}>
-                    <input type="text" className='form-control' style={{ borderRadius: "15px", height: "30px" }} placeholder='Search Books' />
-                    <FaMagnifyingGlass color='black' style={{ position: "absolute", left: "185px" }} />
+                    <input type="text" className='form-control' onChange={(e)=>{setGlobalSearchKey(e.target.value)}} style={{ borderRadius: "15px", height: "30px" }} placeholder='Search Books' />
+                    <FaMagnifyingGlass color='black' onClick={handleSearch} style={{ position: "absolute", left: "185px", cursor: "pointer" }} />
                   </div>
                 </div>
               </div>
@@ -45,42 +76,25 @@ function Home() {
           <h1 className="text-center fs-5">Explore Our Latest Collection</h1>
           {/* Cards */}
           <div className='w-100 my-3 p-4 d-flex flex-wrap justify-content-center gap-4'>
-            <div class="card shadow border-0 " style={{ width: "16rem" }}>
-              <img src="https://cdn.kobo.com/book-images/d7b259d7-270f-40f4-9fa4-4cf24f912687/1200/1200/False/the-hunger-games-trilogy.jpg" style={{ height: "200px" }} class="card-img-top" alt="..." />
-              <div class="card-body text-center">
-                <h5 class="card-title" style={{ color: "#023dff" }}>Card title</h5>
-                <p class="card-text">Some quick example...</p>
-                <h5 class="card-price">$19</h5>
-              </div>
-            </div>
-            <div class="card shadow border-0 " style={{ width: "16rem" }}>
-              <img src="https://www.wavy.com/wp-content/uploads/sites/3/2019/10/AP19277543454386.jpg?w=1280" style={{ height: "200px" }} class="card-img-top" alt="..." />
-              <div class="card-body text-center">
-                <h5 class="card-title" style={{ color: "#023dff" }}>Card title</h5>
-                <p class="card-text">Some quick example...</p>
-                <h5 class="card-price">$19</h5>
-              </div>
-            </div>
-            <div class="card shadow border-0 " style={{ width: "16rem" }}>
-              <img src="https://m.media-amazon.com/images/M/MV5BMWI1OGM4YjQtNmIxNi00YmE2LWJkNTAtY2Q0YjU4NTI5NWQyXkEyXkFqcGc@._V1_.jpg" style={{ height: "200px" }} class="card-img-top" alt="..." />
-              <div class="card-body text-center">
-                <h5 class="card-title" style={{ color: "#023dff" }}>Card title</h5>
-                <p class="card-text">Some quick example...</p>
-                <h5 class="card-price">$19</h5>
-              </div>
-            </div>
-            <div class="card shadow border-0 " style={{ width: "16rem" }}>
-              <img src="https://c8.alamy.com/comp/2RMCBCA/mockingjay-novel-by-suzanne-collins-2010-the-hunger-games-trilogy-3-2RMCBCA.jpg" style={{ height: "200px" }} class="card-img-top" alt="..." />
-              <div class="card-body text-center">
-                <h5 class="card-title" style={{ color: "#023dff" }}>Card title</h5>
-                <p class="card-text">Some quick example...</p>
-                <h5 class="card-price">$19</h5>
-              </div>
-            </div>
+            {
+              latestBooks?.map((item) => (
+
+                <div class="card shadow border-0 " style={{ width: "16rem" }}>
+                  <img src={item?.image} style={{ height: "200px" }} class="card-img-top" alt="..." />
+                  <div class="card-body text-center">
+                    <h5 class="card-title" style={{ color: "#023dff" }}>{item?.title}</h5>
+                    <p class="card-text">{item?.abstract.slice(0, 80)}...</p>
+                    <h5 class="card-price">{item?.price}&#8377;</h5>
+                  </div>
+                </div>
+              ))
+            }
+
+
           </div>
         </div>
         <div className='text-center'>
-          <button className='btn text-white' style={{ backgroundColor: "rgba(22, 61, 111, 1)" }}>Explore More</button>
+          <Link to="/books" className='btn text-white' style={{ backgroundColor: "rgba(22, 61, 111, 1)" }}>Explore More</Link>
         </div>
       </section>
       {/* Featured Authers */}
@@ -124,17 +138,17 @@ function Home() {
       <section className="container my-5 text-center">
         <div className="w-100 d-flex justify-content-center align-items-center mt-5">
           <div className='w-75'>
-           <h6 className="fw-bold">TESTIMONIALS</h6>
-          <h5 className='mt-2'>See What Others Are Saying</h5>
-          <img src={Testimonial}  className='mt-3' style={{width:"200px",height:"200px",borderRadius:"50%"}} alt="" />
-          <h5 className='mt-2'>Treesa Joseph</h5>  
-          <p className='mt-2' style={{ textAlign: "justify" }}>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. 
-                Aspernatur reiciendis voluptatum dolores. Nemo similique, 
-                nobis officia illum laborum quas. Repudiandae voluptatem 
-                alias quod vel saepe hic enim soluta molestias doloribus?
-              </p>
-        </div>
+            <h6 className="fw-bold">TESTIMONIALS</h6>
+            <h5 className='mt-2'>See What Others Are Saying</h5>
+            <img src={Testimonial} className='mt-3' style={{ width: "200px", height: "200px", borderRadius: "50%" }} alt="" />
+            <h5 className='mt-2'>Treesa Joseph</h5>
+            <p className='mt-2' style={{ textAlign: "justify" }}>
+              Lorem ipsum dolor sit amet consectetur adipisicing elit.
+              Aspernatur reiciendis voluptatum dolores. Nemo similique,
+              nobis officia illum laborum quas. Repudiandae voluptatem
+              alias quod vel saepe hic enim soluta molestias doloribus?
+            </p>
+          </div>
         </div>
       </section>
       <Footer />
